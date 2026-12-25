@@ -1,0 +1,1221 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Dataset Processing &#8212; Elwha Dataset Realignment</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapters/processing';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Publishing the Dataset to HuggingFace" href="huggingface.html" />
+    <link rel="prev" title="Dataset Realignment Discussion" href="discussion.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../about.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/GeoSMART_logo.svg" class="logo__image only-light" alt="Elwha Dataset Realignment - Home"/>
+    <img src="../_static/GeoSMART_logo.svg" class="logo__image only-dark pst-js-only" alt="Elwha Dataset Realignment - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">About</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://geo-smart.github.io/index.html">Geosmart Website</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Dataset Reconstruction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="realignment.html">Elwha River Offset Arial Photo Matching</a></li>
+<li class="toctree-l1"><a class="reference internal" href="discussion.html">Dataset Realignment Discussion</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">River Segmentation</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Dataset Processing</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="huggingface.html">Publishing the Dataset to HuggingFace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="masking_distributed.html">Fine-tuning SAM for River Segmentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="samgeo.html">Predicting with GeoSAM</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Dataset Minification</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="minify_skip.html">Tutorial on Dataset Minification</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/glossary.html">Glossaries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/bibliography.html">Bibliography</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://mybinder.org/v2/gh/geo-smart/water-surf/main?urlpath=lab/tree/book/chapters/processing.ipynb" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on Binder"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="Binder logo" src="../_static/images/logo_binder.svg">
+  </span>
+<span class="btn__text-container">Binder</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/geo-smart/water-surf" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/geo-smart/water-surf/edit/main/book/chapters/processing.ipynb" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/geo-smart/water-surf/issues/new?title=Issue%20on%20page%20%2Fchapters/processing.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/chapters/processing.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Dataset Processing</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Dataset Processing</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataset">Dataset</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#unused">Unused</a></li>
+</ul>
+
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="dataset-processing">
+<h1>Dataset Processing<a class="headerlink" href="#dataset-processing" title="Link to this heading">#</a></h1>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">ImageSequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_TIF_to_PNG</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">folder</span><span class="p">):</span>
+    <span class="n">filename_ext</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename_ext</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    
+    <span class="n">im</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">im</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to open file with path '</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">'!"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ImageSequence</span><span class="o">.</span><span class="n">Iterator</span><span class="p">(</span><span class="n">im</span><span class="p">)):</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">+</span> <span class="n">filename</span> <span class="o">+</span> <span class="s2">".png"</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">page</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to save file to path '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">'!"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_all_TIF_to_PNG</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">folder</span> <span class="o">+</span> <span class="s2">"*.tif"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">)</span><span class="si">}</span><span class="s2"> *.tif files to convert in '</span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">' directory."</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
+        <span class="n">convert_TIF_to_PNG</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+
+<span class="c1"># convert_all_TIF_to_PNG("../learning/imagery/")</span>
+<span class="c1"># convert_all_TIF_to_PNG("../learning/masks/")</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The masks contain several classifications, including 0 for forest cover, 2 for river bank, and 1 for river pixels. We need to convert these to binary masks where 0 are non-river pixels and 1 are river pixels.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct_raw_mask</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"_binary"</span><span class="p">):</span>
+    <span class="n">filename_ext</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename_ext</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="s2">"corrected"</span> <span class="ow">in</span> <span class="n">filename</span> <span class="ow">or</span> <span class="s2">"manual"</span> <span class="ow">in</span> <span class="n">filename</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="c1"># Open the image using Pillow and convert to a numpy array</span>
+    <span class="n">original_image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">file</span><span class="p">))</span>
+
+    <span class="c1"># Create a new array with 1 where the original array is 1, and 0 elsewhere</span>
+    <span class="n">corrected_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">original_image</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">output_image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">corrected_mask</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+
+    <span class="c1"># Save the output image in the output folder</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="n">suffix</span> <span class="o">+</span> <span class="s2">".png"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">output_image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Failed to save "</span> <span class="o">+</span> <span class="n">path</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct_all_raw_masks</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">folder</span> <span class="o">+</span> <span class="s2">"*.png"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
+        <span class="n">correct_raw_mask</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">"_binary"</span><span class="p">)</span>
+
+<span class="c1"># correct_all_raw_masks("../learning/masks/")</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">7</span><span class="p">))</span>
+
+<span class="n">target</span> <span class="o">=</span> <span class="s2">"../learning/masks/Elwha_LR_20120407_014_006"</span>
+<span class="n">original_mask</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">target</span> <span class="o">+</span> <span class="s2">".png"</span><span class="p">)</span>
+<span class="n">corrected_mask</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">target</span> <span class="o">+</span> <span class="s2">"_corrected.png"</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">original_mask</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">corrected_mask</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/a1ae4c8f534dce1aca858175a48a3fbaea456b1980d33b508ae1f61d1e2c0c50.png" src="../_images/a1ae4c8f534dce1aca858175a48a3fbaea456b1980d33b508ae1f61d1e2c0c50.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">random_color</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">color</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">30</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mi">144</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">])</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">mask_image</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">color</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">mask_image</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compare_original_and_overlay</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"../learning/imagery/</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">.png"</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"../learning/masks/</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">_corrected.png"</span><span class="p">)</span>
+
+    <span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">))</span>
+
+    <span class="n">original_image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+
+    <span class="n">ground_truth_seg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">ground_truth_seg</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+
+    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
+    <span class="n">show_mask</span><span class="p">(</span><span class="n">ground_truth_seg</span><span class="p">,</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">compare_original_and_overlay</span><span class="p">(</span><span class="s2">"Elwha_LR_20120407_014_006"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/06a37084d6feb5642a41fa33c395357e57733121cac186d356bcb3b0ca600e07.png" src="../_images/06a37084d6feb5642a41fa33c395357e57733121cac186d356bcb3b0ca600e07.png" />
+</div>
+</div>
+<p>When manually correcting masks, we don’t want this to get overwritten by the mask processing code earlier in the notebook, so we will save them with a custom name. We also will have a hard time editing a binary image file with any of the free image software applications on the market, so we will instead save them as grayscale images. Then, we can use this code to convert them to the proper format.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">convert_manual_mask</span><span class="p">(</span><span class="n">manual_mask</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">expected_size</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">filename_ext</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">manual_mask</span><span class="p">)</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename_ext</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="s2">"manual"</span> <span class="ow">in</span> <span class="n">filename</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="c1"># Open the image using Pillow and convert to a numpy array</span>
+    <span class="n">original_image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">manual_mask</span><span class="p">))</span>
+    
+    <span class="c1"># assert len(original_image.shape) == 2</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">original_image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">original_image</span> <span class="o">=</span> <span class="n">original_image</span><span class="p">[:,:,</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># Create a new array with 1 where the original array is non-zero, and 0 elsewhere</span>
+    <span class="n">corrected_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">original_image</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">output_image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">corrected_mask</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">expected_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">expected_size</span> <span class="o">!=</span> <span class="n">output_image</span><span class="o">.</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">output_image</span> <span class="o">=</span> <span class="n">output_image</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">expected_size</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">output_image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Failed to save "</span> <span class="o">+</span> <span class="n">out_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_manual_masks</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">manual_suffix</span><span class="p">,</span> <span class="n">out_suffix</span><span class="p">):</span>
+    <span class="n">glob</span> <span class="o">=</span> <span class="s2">"*"</span> <span class="o">+</span> <span class="n">manual_suffix</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">folder</span> <span class="o">+</span> <span class="n">glob</span><span class="p">)</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
+        <span class="n">success</span> <span class="o">=</span> <span class="n">convert_manual_mask</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">file</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">manual_suffix</span><span class="p">,</span> <span class="n">out_suffix</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">success</span><span class="p">:</span> <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Successfully converted </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> manually corrected masks."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_manually_editable_copy</span><span class="p">(</span><span class="n">mask_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">copy_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">expected_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="c1"># Open the image using Pillow and convert to a numpy array</span>
+    <span class="n">original_image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">mask_path</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">original_image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="c1"># If assertion fails, force the image to be binary:</span>
+    <span class="c1"># original_image = original_image[:, :, 0]</span>
+
+    <span class="c1"># Create a new array with 1 where the original array is non-zero, and 0 elsewhere</span>
+    <span class="n">corrected_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">original_image</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">output_image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">corrected_mask</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">expected_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">expected_size</span> <span class="o">!=</span> <span class="n">output_image</span><span class="o">.</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">output_image</span> <span class="o">=</span> <span class="n">output_image</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">expected_size</span><span class="p">,</span> <span class="n">Image</span><span class="o">.</span><span class="n">NEAREST</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">copy_path</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Manually segmented mask file already exists, cannot overwrite!"</span><span class="p">)</span>
+        <span class="k">return</span>
+    
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">output_image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">copy_path</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Successfully generated manual mask starting point at:"</span><span class="p">,</span> <span class="n">copy_path</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Failed to save:"</span><span class="p">,</span> <span class="n">copy_path</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">threshold_connected_components</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">connectedComponentsWithStats</span><span class="p">(</span><span class="n">mask</span> <span class="o">*</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">CV_32S</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">num_labels</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">stats</span><span class="p">,</span> <span class="n">centroids</span><span class="p">)</span> <span class="o">=</span> <span class="n">output</span>
+
+    <span class="n">fixed_mask</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">pruned_count</span> <span class="o">=</span> <span class="mi">0</span>
+    
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_labels</span><span class="p">):</span>
+        <span class="n">area</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="n">label</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">CC_STAT_AREA</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">area</span> <span class="o">&lt;</span> <span class="n">min_size</span><span class="p">:</span>
+            <span class="n">subtract</span> <span class="o">=</span> <span class="p">(</span><span class="n">labels</span> <span class="o">==</span> <span class="n">label</span><span class="p">)</span>
+            <span class="n">fixed_mask</span><span class="p">[</span><span class="n">subtract</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">pruned_count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="n">fixed_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">fixed_mask</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"uint8"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fixed_mask</span><span class="p">,</span> <span class="n">pruned_count</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_indices_from_names</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">names</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+            <span class="n">indices</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">indices</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_names_from_indices</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">indices</span><span class="p">):</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">names</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">:</span>
+            <span class="n">names</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">names</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_index_by_name</span><span class="p">(</span><span class="n">target_name</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">names</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="n">target_name</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">index</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Manual Dataset</span>
+<span class="c1"># set_file = "../data/train_images.txt"</span>
+<span class="c1"># mask_glob = "*_corrected.png"</span>
+<span class="c1"># masks_folder = "masks/"</span>
+
+<span class="c1"># V1 Dataset</span>
+<span class="n">set_file</span> <span class="o">=</span> <span class="s2">"../data/useful_images.txt"</span>
+<span class="n">mask_glob</span> <span class="o">=</span> <span class="s2">"*_binary.png"</span>
+<span class="n">masks_folder</span> <span class="o">=</span> <span class="s2">"masks/"</span>
+
+<span class="c1"># V2 Dataset</span>
+<span class="c1"># set_file = "../data/exclude_images.txt"</span>
+<span class="c1"># mask_glob = "*[!_manualfix].png"</span>
+<span class="c1"># masks_folder = "corrections_v1/"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">util</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageDataset</span><span class="p">,</span> <span class="n">readSetFromFile</span><span class="p">,</span> <span class="n">writeSetToFile</span>
+
+<span class="n">images</span> <span class="o">=</span> <span class="n">ImageDataset</span><span class="p">(</span>
+    <span class="s2">"../learning/imagery/"</span><span class="p">,</span> <span class="s2">"../learning/"</span> <span class="o">+</span> <span class="n">masks_folder</span><span class="p">,</span> <span class="n">mask_glob</span><span class="p">,</span>
+    <span class="n">subset</span><span class="o">=</span><span class="s2">"Train"</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">included_image_names</span> <span class="o">=</span> <span class="n">readSetFromFile</span><span class="p">(</span><span class="n">set_file</span><span class="p">,</span> <span class="n">data_type</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+<span class="n">included_images</span> <span class="o">=</span> <span class="n">get_indices_from_names</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">included_image_names</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Found and loaded list of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">included_images</span><span class="p">),</span> <span class="s2">"images included in the set"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Found and loaded 4382 images with glob *_binary.png.
+Subset of 4382 ground truth segmentation masks marked for Train.
+Found and loaded list of 1325 images included in the set
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># find_index_by_name("Elwha_LR_20120810_048_017")</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="dataset">
+<h2>Dataset<a class="headerlink" href="#dataset" title="Link to this heading">#</a></h2>
+<p>The first step is to build our ground truth dataset. It seems that the original processing done in 2012 included some preliminary river masks. Unfortunately, these masks are fairly poor. They also do not help with the construction of our ground truth dataset; it is easier to just manually create new masks than it is to patch up the existing masks.</p>
+<p>The process of creating ground truth masks involves opening the original RGB image in <a class="reference external" href="http://paint.net">paint.net</a>, and drawing in white the outline of the water pixels. Then, with the fill tool the river pixels can be filled in, and this layer can be stacked onto an all black layer to create a binary mask.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">display_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">color</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">30</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mi">144</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="o">/</span><span class="mi">255</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span> <span class="k">if</span> <span class="n">color</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">color</span><span class="p">)</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">mask_image</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">color</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">mask_image</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">highlight_edge</span><span class="p">(</span><span class="n">axes</span><span class="p">):</span>
+    <span class="n">lw</span> <span class="o">=</span> <span class="mi">7</span>
+    <span class="n">sidelen</span> <span class="o">=</span> <span class="mi">1024</span> <span class="o">-</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">lw</span><span class="p">)</span>
+    <span class="n">origin</span> <span class="o">=</span> <span class="p">(</span><span class="n">lw</span><span class="p">,</span> <span class="n">lw</span><span class="p">)</span>
+    <span class="n">axes</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">sidelen</span><span class="p">,</span> <span class="n">sidelen</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"#00ff0077"</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">lw</span><span class="o">=</span><span class="n">lw</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ipywidgets</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">widgets</span>
+
+<span class="n">datapoint_slider</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">IntSlider</span><span class="p">(</span>
+    <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">images</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">"Datapoint:"</span>
+<span class="p">)</span>
+<span class="n">prev_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">"Prev"</span><span class="p">,</span>
+    <span class="n">tooltip</span><span class="o">=</span><span class="s2">"Prev"</span><span class="p">,</span>
+    <span class="n">disabled</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">button_style</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+    <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-left"</span>
+<span class="p">)</span>
+<span class="n">next_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">"Next"</span><span class="p">,</span>
+    <span class="n">tooltip</span><span class="o">=</span><span class="s2">"Next"</span><span class="p">,</span>
+    <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">button_style</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+    <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-right"</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">change_slider_value</span><span class="p">(</span><span class="n">diff</span><span class="p">):</span>
+    <span class="n">next_value</span> <span class="o">=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="n">diff</span>
+    <span class="k">if</span> <span class="n">next_value</span> <span class="o">&gt;=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">min</span> <span class="ow">and</span> <span class="n">next_value</span> <span class="o">&lt;=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
+        <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">next_value</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">increment_slider_value</span><span class="p">(</span><span class="n">_ignore</span><span class="p">):</span> <span class="n">change_slider_value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">decrement_slider_value</span><span class="p">(</span><span class="n">_ignore</span><span class="p">):</span> <span class="n">change_slider_value</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">prev_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="n">decrement_slider_value</span><span class="p">)</span>
+<span class="n">next_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="n">increment_slider_value</span><span class="p">)</span>
+
+<span class="n">next_included_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Next Included"</span><span class="p">,</span> <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-right"</span><span class="p">)</span>
+<span class="n">prev_included_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Prev Included"</span><span class="p">,</span> <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-left"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">go_next_included</span><span class="p">(</span><span class="n">decrement</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">image_index</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">included_images</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="n">decrement</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">decrement</span> <span class="ow">and</span> <span class="n">image_index</span> <span class="o">&gt;</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">decrement</span> <span class="ow">and</span> <span class="n">image_index</span> <span class="o">&lt;</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span><span class="p">):</span>
+            <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">image_index</span>
+            <span class="k">return</span>
+
+<span class="n">next_included_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_ignore</span><span class="p">:</span> <span class="n">go_next_included</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">prev_included_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_ignore</span><span class="p">:</span> <span class="n">go_next_included</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
+
+<span class="n">next_excluded_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Next Excluded"</span><span class="p">,</span> <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-right"</span><span class="p">)</span>
+<span class="n">prev_excluded_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Prev Excluded"</span><span class="p">,</span> <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">"arrow-left"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">go_next_excluded</span><span class="p">(</span><span class="n">decrement</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+    <span class="n">start_index</span> <span class="o">=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">decrement</span> <span class="k">else</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">end_index</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">decrement</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">images</span><span class="p">)</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">decrement</span> <span class="k">else</span> <span class="mi">1</span>
+
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start_index</span><span class="p">,</span> <span class="n">end_index</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">included_images</span><span class="p">:</span>
+            <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">index</span>
+            <span class="k">return</span>
+
+<span class="n">next_excluded_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_ignore</span><span class="p">:</span> <span class="n">go_next_excluded</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">prev_excluded_button</span><span class="o">.</span><span class="n">on_click</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_ignore</span><span class="p">:</span> <span class="n">go_next_excluded</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">observe_slider_change_update_buttons</span><span class="p">():</span>
+    <span class="n">prev_button</span><span class="o">.</span><span class="n">disabled</span> <span class="o">=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">min</span>
+    <span class="n">next_button</span><span class="o">.</span><span class="n">disabled</span> <span class="o">=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;=</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">max</span>
+
+    <span class="n">valid_next_found</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">for</span> <span class="n">image_index</span> <span class="ow">in</span> <span class="n">included_images</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">image_index</span> <span class="o">&gt;</span> <span class="n">datapoint_slider</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+            <span class="n">valid_next_found</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">break</span>
+
+    <span class="n">next_included_button</span><span class="o">.</span><span class="n">disabled</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">valid_next_found</span>
+
+<span class="n">toggle_mask_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">ToggleButton</span><span class="p">(</span>
+    <span class="n">value</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">"Hide Mask"</span><span class="p">,</span>
+    <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">prev_trigger_value</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">toggle_include_button</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">ToggleButton</span><span class="p">(</span>
+    <span class="n">value</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">"Include Datapoint"</span><span class="p">,</span>
+    <span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">set_toggle</span><span class="p">(</span><span class="n">container</span><span class="p">:</span> <span class="nb">set</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">container</span><span class="p">:</span> <span class="n">container</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span> <span class="n">container</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">overlay_mask</span><span class="p">(</span><span class="n">datapoint_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">show_mask</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">trigger_include_datapoint</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">prev_trigger_value</span>
+    <span class="n">toggle_mask_button</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s2">"Hide Mask"</span> <span class="k">if</span> <span class="n">show_mask</span> <span class="k">else</span> <span class="s2">"Show Mask"</span>
+    
+    <span class="k">if</span> <span class="n">trigger_include_datapoint</span> <span class="o">!=</span> <span class="n">prev_trigger_value</span><span class="p">:</span>
+       <span class="n">set_toggle</span><span class="p">(</span><span class="n">included_images</span><span class="p">,</span> <span class="n">datapoint_index</span><span class="p">)</span>
+       <span class="n">prev_trigger_value</span> <span class="o">=</span> <span class="n">trigger_include_datapoint</span>
+
+    <span class="n">included</span> <span class="o">=</span> <span class="n">datapoint_index</span> <span class="ow">in</span> <span class="n">included_images</span>
+    <span class="n">toggle_include_button</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s2">"Exclude Datapoint"</span> <span class="k">if</span> <span class="n">included</span> <span class="k">else</span> <span class="s2">"Include Datapoint"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">set_file</span><span class="p">:</span> <span class="n">toggle_include_button</span><span class="o">.</span><span class="n">disabled</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="n">datapoint</span> <span class="o">=</span> <span class="n">images</span><span class="p">[</span><span class="n">datapoint_index</span><span class="p">]</span> <span class="c1"># type: ignore</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">datapoint</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="s2">"(included)"</span> <span class="k">if</span> <span class="n">included</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">set_file</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"Dataset Size:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">included_images</span><span class="p">))</span>
+
+    <span class="c1"># ================== </span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">))</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">datapoint</span><span class="p">[</span><span class="s2">"image"</span><span class="p">])</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">datapoint</span><span class="p">[</span><span class="s2">"image"</span><span class="p">],</span> <span class="n">datapoint</span><span class="p">[</span><span class="s2">"mask"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+    
+    <span class="k">if</span> <span class="n">included</span><span class="p">:</span> <span class="n">highlight_edge</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">show_mask</span><span class="p">:</span> <span class="n">display_mask</span><span class="p">(</span><span class="n">datapoint</span><span class="p">[</span><span class="s2">"mask"</span><span class="p">],</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span> <span class="n">axis</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+    <span class="c1"># ================== </span>
+    <span class="c1"># fixed_mask, pruned = threshold_connected_components(datapoint["mask"], min_size=100)</span>
+    <span class="c1"># print(f"Pruned {pruned} connected components")</span>
+
+    <span class="c1"># fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(15, 15))</span>
+    <span class="c1"># axes[0].imshow(cv2.resize(datapoint["image"], datapoint["mask"].shape))</span>
+    <span class="c1"># axes[1].imshow(cv2.resize(datapoint["image"], datapoint["mask"].shape))</span>
+    
+    <span class="c1"># if included: highlight_edge(axes[0])</span>
+    <span class="c1"># if show_mask: </span>
+    <span class="c1">#     display_mask(fixed_mask, axes[0])</span>
+    <span class="c1">#     display_mask(fixed_mask, axes[1])</span>
+    <span class="c1">#     display_mask(datapoint["mask"] - fixed_mask, axes[1], [255/255, 144/255, 30/255, 0.8])</span>
+    <span class="c1"># for axis in axes: axis.axis("off")</span>
+    <span class="c1"># ================== </span>
+
+    <span class="n">observe_slider_change_update_buttons</span><span class="p">()</span>
+
+<span class="n">stepper_buttons</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">HBox</span><span class="p">([</span><span class="n">prev_included_button</span><span class="p">,</span> <span class="n">prev_button</span><span class="p">,</span> <span class="n">next_button</span><span class="p">,</span> <span class="n">next_included_button</span><span class="p">])</span>
+<span class="n">skipper_buttons</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">HBox</span><span class="p">([</span><span class="n">prev_excluded_button</span><span class="p">,</span> <span class="n">next_excluded_button</span><span class="p">])</span>
+<span class="n">interactive_plot</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">interactive</span><span class="p">(</span>
+   <span class="n">overlay_mask</span><span class="p">,</span>
+   <span class="n">datapoint_index</span><span class="o">=</span><span class="n">datapoint_slider</span><span class="p">,</span>
+   <span class="n">show_mask</span><span class="o">=</span><span class="n">toggle_mask_button</span><span class="p">,</span>
+   <span class="n">trigger_include_datapoint</span><span class="o">=</span><span class="n">toggle_include_button</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">stepper_buttons</span><span class="p">,</span> <span class="n">skipper_buttons</span><span class="p">,</span> <span class="n">interactive_plot</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<script type="application/vnd.jupyter.widget-view+json">{"model_id": "a8e9a5f85a2a4f42b1c52687a50bc117", "version_major": 2, "version_minor": 0}</script><script type="application/vnd.jupyter.widget-view+json">{"model_id": "d33c1fd98d284510abaa6a11f1919106", "version_major": 2, "version_minor": 0}</script><script type="application/vnd.jupyter.widget-view+json">{"model_id": "83fb4c1fa49b4124827ca617fd931577", "version_major": 2, "version_minor": 0}</script></div>
+</div>
+<p>LIGHT VS DARK</p>
+<p>(in manual dataset)<br>
+#3565 (Elwha_MR_20160714_062_014) and #4243 (Elwha_MR_20170922_062_014)<br>
+#3415 (Elwha_LR_20160714_025_013) and #4073 (Elwha_LR_20170922_025_013)<br>
+#90 (Elwha_MR_20120407_042_013) and #3043 (Elwha_MR_20160111_016_023)<br></p>
+<p>(not in manual dataset)<br>
+#3813 (Elwha_LR_20160930_040_010) and #4144 (Elwha_LR_20170922_040_010)<br>
+#4214 (Elwha_MR_20170922_058_007) and #2855 (Elwha_MR_20150923_058_007)<br></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">image_name</span> <span class="o">=</span> <span class="s2">"Elwha_LR_20120407_021_009"</span>
+
+<span class="c1"># ========== #</span>
+<span class="c1"># ========== #</span>
+
+<span class="n">target_mask</span> <span class="o">=</span> <span class="s2">"../learning/predictions_v1/"</span> <span class="o">+</span> <span class="n">image_name</span> <span class="o">+</span> <span class="s2">".png"</span>
+<span class="c1"># target_mask = "../learning/predictions_v1_bbox/" + image_name + ".png"</span>
+
+<span class="n">manual_path</span> <span class="o">=</span> <span class="s2">"../learning/corrections_v1/"</span> <span class="o">+</span> <span class="n">image_name</span> <span class="o">+</span> <span class="s2">"_manualfix.png"</span>
+<span class="n">out_path</span> <span class="o">=</span> <span class="s2">"../learning/corrections_v1/"</span> <span class="o">+</span> <span class="n">image_name</span> <span class="o">+</span> <span class="s2">".png"</span>
+
+<span class="n">create_manually_editable_copy</span><span class="p">(</span><span class="n">target_mask</span><span class="p">,</span> <span class="n">manual_path</span><span class="p">,</span> <span class="n">expected_size</span><span class="o">=</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="nb">input</span><span class="p">(</span><span class="s2">"Press Enter once the manual copy has been edited and saved..."</span><span class="p">)</span>
+<span class="n">convert_manual_mask</span><span class="p">(</span><span class="n">manual_path</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">expected_size</span><span class="o">=</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span><span class="p">))</span>
+
+<span class="c1"># ========== #</span>
+<span class="c1"># ========== #</span>
+
+<span class="c1"># target_mask = "../learning/masks/" + image_name + "_binary.png"</span>
+<span class="c1"># manual_path = "../learning/masks/" + image_name + "_manual.png"</span>
+<span class="c1"># out_path = "../learning/masks/" + image_name + "_corrected.png"</span>
+
+<span class="c1"># create_manually_editable_copy(target_mask, manual_path)</span>
+<span class="c1"># input("Press Enter once the manual copy has been edited and saved...")</span>
+<span class="c1"># convert_manual_mask(manual_path, out_path)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>C:\Users\stodo\AppData\Local\Temp\ipykernel_1068\3864010375.py:13: DeprecationWarning: NEAREST is deprecated and will be removed in Pillow 10 (2023-07-01). Use Resampling.NEAREST or Dither.NONE instead.
+  output_image = output_image.resize(expected_size, Image.NEAREST)
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Manually segmented mask file already exists, cannot overwrite!
+</pre></div>
+</div>
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+<p>Possible examples for Medium: #369 (Elwha_MR_20160930_029_016)</p>
+<p>Candidates for manual masks:</p>
+<p>#288 (Elwha_MR_20160930_037_011) has a ton of tiny pebbles (very hard to segment), will ensure the model learns complex river boundaries</p>
+<p>#673 (Elwha_MR_20160714_102_008) lots of boulders and waves, daylight picture</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># convert_manual_masks("../learning/masks/", "_manual.png", "_corrected.png")</span>
+<span class="c1"># convert_manual_masks("../learning/corrections_v1/", "_manualfix.png", ".png")</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">included_names</span> <span class="o">=</span> <span class="n">get_names_from_indices</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">included_images</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">included_names</span><span class="p">)</span><span class="si">}</span><span class="s2"> images, saving set to file '</span><span class="si">{</span><span class="n">set_file</span><span class="si">}</span><span class="s2">'..."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Selections:"</span><span class="p">,</span> <span class="n">included_names</span><span class="p">)</span>
+<span class="n">writeSetToFile</span><span class="p">(</span><span class="n">set_file</span><span class="p">,</span> <span class="n">included_names</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Selected 1350 images, saving set to file '../data/useful_images.txt'...
+Selections: {'Elwha_MR_20130919_020_018', 'Elwha_LR_20160714_033_020', 'Elwha_LR_20150923_078_020', 'Elwha_MR_20150923_025_016', 'Elwha_LR_20130919_056_015', 'Elwha_MR_20130430_059_012', 'Elwha_MR_20120407_076_008', 'Elwha_LR_20150923_039_015', 'Elwha_MR_20170922_054_008', 'Elwha_MR_20160714_041_013', 'Elwha_LR_20160930_040_010', 'Elwha_LR_20150303_034_020', 'Elwha_MR_20120810_041_013', 'Elwha_MR_20150923_100_005', 'Elwha_LR_20150303_057_015', 'Elwha_LR_20140201_044_012', 'Elwha_LR_20140930_043_011', 'Elwha_MR_20160714_083_011', 'Elwha_LR_20150303_032_021', 'Elwha_LR_20120407_040_010', 'Elwha_MR_20120810_007_025', 'Elwha_LR_20170922_015_007', 'Elwha_MR_20130430_088_008', 'Elwha_LR_20160111_069_017', 'Elwha_LR_20150303_046_014', 'Elwha_LR_20130919_036_019', 'Elwha_MR_20160930_033_014', 'Elwha_MR_20140201_073_007', 'Elwha_MR_20150303_072_009', 'Elwha_LR_20150923_044_012', 'Elwha_MR_20130430_082_012', 'Elwha_LR_20150923_018_003', 'Elwha_MR_20160930_035_012', 'Elwha_LR_20160714_034_020', 'Elwha_LR_20120810_036_020', 'Elwha_MR_20150923_064_009', 'Elwha_MR_20130919_089_010', 'Elwha_MR_20120810_048_010', 'Elwha_LR_20160111_052_016', 'Elwha_MR_20170922_007_025', 'Elwha_LR_20130430_044_012', 'Elwha_LR_20160930_053_015', 'Elwha_LR_20170922_071_021', 'Elwha_MR_20150923_010_021', 'Elwha_LR_20120407_048_015', 'Elwha_MR_20130919_087_010', 'Elwha_MR_20150923_102_003', 'Elwha_LR_20120810_085_019', 'Elwha_LR_20160930_032_019', 'Elwha_LR_20120407_067_017', 'Elwha_MR_20150923_063_013', 'Elwha_MR_20170922_094_010', 'Elwha_MR_20150303_010_025', 'Elwha_LR_20150923_045_013', 'Elwha_LR_20140930_038_010', 'Elwha_MR_20160111_015_023', 'Elwha_MR_20130919_055_006', 'Elwha_MR_20160930_033_012', 'Elwha_LR_20150923_014_008', 'Elwha_MR_20150923_028_016', 'Elwha_LR_20150923_054_017', 'Elwha_LR_20150923_055_016', 'Elwha_LR_20150303_047_014', 'Elwha_MR_20160714_075_006', 'Elwha_LR_20150923_043_011', 'Elwha_MR_20160714_065_009', 'Elwha_MR_20140930_067_009', 'Elwha_MR_20130919_063_012', 'Elwha_MR_20150923_036_011', 'Elwha_MR_20140930_024_016', 'Elwha_MR_20120407_033_015', 'Elwha_LR_20160930_034_021', 'Elwha_MR_20160714_072_009', 'Elwha_LR_20140930_042_011', 'Elwha_LR_20160714_038_015', 'Elwha_LR_20150303_051_017', 'Elwha_MR_20130919_050_011', 'Elwha_LR_20130919_031_021', 'Elwha_MR_20150923_032_016', 'Elwha_MR_20150923_019_020', 'Elwha_LR_20170922_073_020', 'Elwha_LR_20150923_026_009', 'Elwha_LR_20150923_036_012', 'Elwha_LR_20130430_022_008', 'Elwha_MR_20170922_101_003', 'Elwha_MR_20160714_060_009', 'Elwha_LR_20170922_013_006', 'Elwha_LR_20170922_038_018', 'Elwha_MR_20160930_021_017', 'Elwha_MR_20140930_072_009', 'Elwha_LR_20160111_044_011', 'Elwha_MR_20130919_048_010', 'Elwha_LR_20140930_071_020', 'Elwha_LR_20160930_095_013', 'Elwha_MR_20120407_010_023', 'Elwha_MR_20130430_036_013', 'Elwha_LR_20140930_038_012', 'Elwha_LR_20170922_037_018', 'Elwha_MR_20130919_083_012', 'Elwha_MR_20140930_077_010', 'Elwha_MR_20150923_082_012', 'Elwha_LR_20150923_031_009', 'Elwha_MR_20150303_075_007', 'Elwha_LR_20160714_023_011', 'Elwha_MR_20120810_074_009', 'Elwha_MR_20150923_072_009', 'Elwha_MR_20170922_076_007', 'Elwha_MR_20130919_036_011', 'Elwha_LR_20150303_060_017', 'Elwha_MR_20170922_092_010', 'Elwha_LR_20140930_055_016', 'Elwha_MR_20130919_035_013', 'Elwha_MR_20150303_051_010', 'Elwha_MR_20160930_012_021', 'Elwha_LR_20170922_029_015', 'Elwha_MR_20130919_092_010', 'Elwha_LR_20160714_070_020', 'Elwha_MR_20160930_076_007', 'Elwha_LR_20150923_028_013', 'Elwha_MR_20160714_077_010', 'Elwha_MR_20130919_024_016', 'Elwha_LR_20120407_015_004', 'Elwha_MR_20170922_038_011', 'Elwha_MR_20130919_059_006', 'Elwha_LR_20140930_035_013', 'Elwha_MR_20160714_043_012', 'Elwha_LR_20160930_027_013', 'Elwha_MR_20160714_025_016', 'Elwha_LR_20150303_044_012', 'Elwha_LR_20160714_051_015', 'Elwha_LR_20160714_072_020', 'Elwha_LR_20170922_052_017', 'Elwha_LR_20130430_038_012', 'Elwha_MR_20140930_025_016', 'Elwha_MR_20160930_040_013', 'Elwha_LR_20160714_049_014', 'Elwha_MR_20130919_045_011', 'Elwha_MR_20140930_049_010', 'Elwha_MR_20150303_036_011', 'Elwha_MR_20130213_009_024', 'Elwha_LR_20130919_068_017', 'Elwha_MR_20130919_045_013', 'Elwha_MR_20130919_011_021', 'Elwha_MR_20130919_084_010', 'Elwha_LR_20160714_070_016', 'Elwha_LR_20170922_036_018', 'Elwha_MR_20160930_061_013', 'Elwha_LR_20170922_044_011', 'Elwha_LR_20160714_030_014', 'Elwha_MR_20140930_032_013', 'Elwha_LR_20160714_054_015', 'Elwha_LR_20160714_043_010', 'Elwha_MR_20150923_085_010', 'Elwha_MR_20160714_029_016', 'Elwha_LR_20170922_043_010', 'Elwha_MR_20170922_060_011', 'Elwha_MR_20170922_050_011', 'Elwha_LR_20160111_038_013', 'Elwha_MR_20150303_008_025', 'Elwha_MR_20170922_018_022', 'Elwha_LR_20170922_093_012', 'Elwha_MR_20140930_032_015', 'Elwha_MR_20150303_057_007', 'Elwha_MR_20120810_032_015', 'Elwha_MR_20160930_065_008', 'Elwha_LR_20150923_085_017', 'Elwha_MR_20130430_089_011', 'Elwha_MR_20130919_041_013', 'Elwha_MR_20130919_094_013', 'Elwha_MR_20150923_006_026', 'Elwha_MR_20170922_043_013', 'Elwha_MR_20170922_041_013', 'Elwha_MR_20140930_011_023', 'Elwha_LR_20170922_062_016', 'Elwha_LR_20160714_045_013', 'Elwha_MR_20130430_075_008', 'Elwha_MR_20170922_040_013', 'Elwha_MR_20120810_036_011', 'Elwha_MR_20150923_049_010', 'Elwha_LR_20160714_031_020', 'Elwha_LR_20160714_092_011', 'Elwha_LR_20160930_071_019', 'Elwha_LR_20130919_031_017', 'Elwha_LR_20120407_021_009', 'Elwha_MR_20120810_058_007', 'Elwha_LR_20170922_026_009', 'Elwha_LR_20160930_033_020', 'Elwha_MR_20130919_077_010', 'Elwha_MR_20160714_061_013', 'Elwha_LR_20150303_055_016', 'Elwha_LR_20130213_038_018', 'Elwha_MR_20130430_070_010', 'Elwha_LR_20160714_073_020', 'Elwha_MR_20160714_055_008', 'Elwha_LR_20160714_082_018', 'Elwha_LR_20160714_028_008', 'Elwha_MR_20120407_019_019', 'Elwha_MR_20140930_075_009', 'Elwha_LR_20150303_067_015', 'Elwha_MR_20150923_025_018', 'Elwha_MR_20120407_036_012', 'Elwha_LR_20170922_031_018', 'Elwha_MR_20160714_107_001', 'Elwha_MR_20130919_037_011', 'Elwha_LR_20150923_024_011', 'Elwha_LR_20160714_035_021', 'Elwha_LR_20150303_018_003', 'Elwha_MR_20150923_068_011', 'Elwha_LR_20150303_041_010', 'Elwha_MR_20150303_080_012', 'Elwha_LR_20140930_033_009', 'Elwha_MR_20130919_061_013', 'Elwha_LR_20170922_024_012', 'Elwha_MR_20140930_048_009', 'Elwha_MR_20150303_072_007', 'Elwha_LR_20130919_082_020', 'Elwha_MR_20130919_068_009', 'Elwha_LR_20130919_027_012', 'Elwha_MR_20150923_013_021', 'Elwha_LR_20160714_024_011', 'Elwha_MR_20170922_064_009', 'Elwha_MR_20120407_046_012', 'Elwha_MR_20150303_086_011', 'Elwha_MR_20160930_076_009', 'Elwha_MR_20130919_053_009', 'Elwha_LR_20140930_075_019', 'Elwha_LR_20160714_016_004', 'Elwha_LR_20160930_053_017', 'Elwha_LR_20160714_030_016', 'Elwha_LR_20160714_032_011', 'Elwha_MR_20120407_034_013', 'Elwha_LR_20160930_042_010', 'Elwha_LR_20160714_032_009', 'Elwha_LR_20160714_057_018', 'Elwha_MR_20120407_012_022', 'Elwha_MR_20150303_022_018', 'Elwha_MR_20120810_010_024', 'Elwha_MR_20140930_076_008', 'Elwha_MR_20120407_048_010', 'Elwha_MR_20150923_077_008', 'Elwha_MR_20121108_016_023', 'Elwha_LR_20140930_021_011', 'Elwha_MR_20130213_013_022', 'Elwha_MR_20160714_100_003', 'Elwha_MR_20150923_101_002', 'Elwha_MR_20120810_015_022', 'Elwha_LR_20160714_023_009', 'Elwha_LR_20150303_029_014', 'Elwha_MR_20160930_037_011', 'Elwha_LR_20160930_059_016', 'Elwha_MR_20160714_046_010', 'Elwha_LR_20150303_063_017', 'Elwha_LR_20160714_027_014', 'Elwha_LR_20150923_051_016', 'Elwha_LR_20140930_073_020', 'Elwha_MR_20160714_056_007', 'Elwha_LR_20160714_067_017', 'Elwha_MR_20140201_008_026', 'Elwha_LR_20170922_063_017', 'Elwha_LR_20130430_043_011', 'Elwha_MR_20150923_067_011', 'Elwha_LR_20140930_059_016', 'Elwha_LR_20150923_063_019', 'Elwha_LR_20170922_023_010', 'Elwha_MR_20150303_048_009', 'Elwha_LR_20120810_016_005', 'Elwha_MR_20170922_085_011', 'Elwha_MR_20130919_056_007', 'Elwha_MR_20150923_101_006', 'Elwha_LR_20160714_047_014', 'Elwha_LR_20170922_036_020', 'Elwha_LR_20150303_067_017', 'Elwha_MR_20140930_031_015', 'Elwha_MR_20150303_083_012', 'Elwha_MR_20150923_046_012', 'Elwha_LR_20150923_020_003', 'Elwha_MR_20170922_035_013', 'Elwha_LR_20150923_085_019', 'Elwha_MR_20150303_056_006', 'Elwha_MR_20150303_026_017', 'Elwha_MR_20150303_058_007', 'Elwha_MR_20160714_086_010', 'Elwha_MR_20160714_082_011', 'Elwha_MR_20160930_090_008', 'Elwha_LR_20130919_044_014', 'Elwha_LR_20160714_071_020', 'Elwha_MR_20170922_034_012', 'Elwha_LR_20140930_081_019', 'Elwha_LR_20160714_055_014', 'Elwha_LR_20150923_059_016', 'Elwha_LR_20150923_037_012', 'Elwha_LR_20160111_059_016', 'Elwha_MR_20120810_008_027', 'Elwha_MR_20120810_043_012', 'Elwha_MR_20170922_060_009', 'Elwha_LR_20150923_025_011', 'Elwha_MR_20150923_074_008', 'Elwha_LR_20170922_033_020', 'Elwha_LR_20160714_021_004', 'Elwha_LR_20120407_068_017', 'Elwha_LR_20160930_031_020', 'Elwha_MR_20160714_104_002', 'Elwha_LR_20150923_029_008', 'Elwha_LR_20140930_072_021', 'Elwha_MR_20150923_032_014', 'Elwha_MR_20160714_087_010', 'Elwha_MR_20160930_075_007', 'Elwha_LR_20160714_051_017', 'Elwha_LR_20120810_034_020', 'Elwha_MR_20130919_051_009', 'Elwha_MR_20160930_082_012', 'Elwha_MR_20150303_015_022', 'Elwha_LR_20150303_025_013', 'Elwha_MR_20160714_059_007', 'Elwha_MR_20170922_103_002', 'Elwha_MR_20120810_009_024', 'Elwha_LR_20150923_080_020', 'Elwha_MR_20160930_092_008', 'Elwha_MR_20160714_034_013', 'Elwha_MR_20160714_032_015', 'Elwha_MR_20140930_094_012', 'Elwha_LR_20140930_024_009', 'Elwha_MR_20160714_035_013', 'Elwha_MR_20150303_084_010', 'Elwha_MR_20160930_048_011', 'Elwha_LR_20160714_028_013', 'Elwha_MR_20150923_008_027', 'Elwha_MR_20170922_061_013', 'Elwha_MR_20170922_020_021', 'Elwha_MR_20160714_105_002', 'Elwha_MR_20130919_050_009', 'Elwha_MR_20150303_088_010', 'Elwha_LR_20150923_095_014', 'Elwha_LR_20150303_033_009', 'Elwha_MR_20150923_046_010', 'Elwha_LR_20130919_046_018', 'Elwha_LR_20120810_063_018', 'Elwha_LR_20170922_042_010', 'Elwha_MR_20120407_023_018', 'Elwha_LR_20140930_045_013', 'Elwha_MR_20160714_033_015', 'Elwha_MR_20160714_064_012', 'Elwha_MR_20170922_070_010', 'Elwha_MR_20150923_102_005', 'Elwha_LR_20160930_082_020', 'Elwha_LR_20130919_084_016', 'Elwha_LR_20150923_057_014', 'Elwha_LR_20160111_060_017', 'Elwha_LR_20160930_023_012', 'Elwha_MR_20130213_094_010', 'Elwha_LR_20150923_085_015', 'Elwha_LR_20120407_053_016', 'Elwha_LR_20150923_092_012', 'Elwha_MR_20160714_089_011', 'Elwha_MR_20150923_033_013', 'Elwha_LR_20150923_032_020', 'Elwha_LR_20160714_027_012', 'Elwha_MR_20170922_088_009', 'Elwha_LR_20120810_054_016', 'Elwha_MR_20130919_105_001', 'Elwha_LR_20130919_083_017', 'Elwha_MR_20160930_101_001', 'Elwha_MR_20130430_080_012', 'Elwha_MR_20160930_055_006', 'Elwha_LR_20150923_084_017', 'Elwha_MR_20160930_087_011', 'Elwha_LR_20150923_091_012', 'Elwha_LR_20120810_038_015', 'Elwha_LR_20160714_057_015', 'Elwha_LR_20150923_031_016', 'Elwha_MR_20140930_081_009', 'Elwha_LR_20120407_021_011', 'Elwha_MR_20160714_106_002', 'Elwha_MR_20160714_009_026', 'Elwha_LR_20170922_055_016', 'Elwha_MR_20160714_088_011', 'Elwha_MR_20150303_043_013', 'Elwha_MR_20140930_039_012', 'Elwha_LR_20160111_067_017', 'Elwha_MR_20170922_077_009', 'Elwha_LR_20160930_022_011', 'Elwha_LR_20150303_030_016', 'Elwha_MR_20150303_042_013', 'Elwha_MR_20160714_076_006', 'Elwha_LR_20150923_015_005', 'Elwha_MR_20160714_062_014', 'Elwha_LR_20120810_041_010', 'Elwha_LR_20170922_061_016', 'Elwha_LR_20150923_039_011', 'Elwha_LR_20150303_071_019', 'Elwha_MR_20140930_014_022', 'Elwha_LR_20130919_043_011', 'Elwha_MR_20160714_101_007', 'Elwha_LR_20150303_023_011', 'Elwha_LR_20160930_054_016', 'Elwha_LR_20120407_044_012', 'Elwha_LR_20160714_042_010', 'Elwha_MR_20130919_065_010', 'Elwha_LR_20130919_085_016', 'Elwha_LR_20160714_053_017', 'Elwha_LR_20160930_056_014', 'Elwha_MR_20150923_031_016', 'Elwha_MR_20140930_063_009', 'Elwha_MR_20150923_078_010', 'Elwha_MR_20140930_102_002', 'Elwha_MR_20130430_018_022', 'Elwha_LR_20140930_048_014', 'Elwha_MR_20140930_051_010', 'Elwha_MR_20160930_042_013', 'Elwha_MR_20160714_058_007', 'Elwha_MR_20150303_047_010', 'Elwha_MR_20160714_042_013', 'Elwha_MR_20170922_060_013', 'Elwha_MR_20150303_018_023', 'Elwha_LR_20140930_040_011', 'Elwha_LR_20150923_037_016', 'Elwha_LR_20150303_032_009', 'Elwha_MR_20120810_094_012', 'Elwha_LR_20160930_054_014', 'Elwha_MR_20170922_081_012', 'Elwha_LR_20170922_046_014', 'Elwha_LR_20150303_024_008', 'Elwha_MR_20140930_103_001', 'Elwha_LR_20140930_079_020', 'Elwha_LR_20130919_073_021', 'Elwha_MR_20170922_097_014', 'Elwha_MR_20170922_044_011', 'Elwha_MR_20160930_043_013', 'Elwha_LR_20130919_028_013', 'Elwha_LR_20140930_027_007', 'Elwha_MR_20150923_056_007', 'Elwha_MR_20130919_007_027', 'Elwha_MR_20140930_070_009', 'Elwha_MR_20170922_015_022', 'Elwha_LR_20130919_038_012', 'Elwha_LR_20130919_045_014', 'Elwha_LR_20150303_027_008', 'Elwha_MR_20150923_043_012', 'Elwha_MR_20160714_008_025', 'Elwha_LR_20160714_048_014', 'Elwha_MR_20130919_028_017', 'Elwha_MR_20130919_084_008', 'Elwha_LR_20160714_037_016', 'Elwha_LR_20170922_054_015', 'Elwha_LR_20140930_054_016', 'Elwha_LR_20130919_044_012', 'Elwha_MR_20130430_057_007', 'Elwha_LR_20150303_026_013', 'Elwha_MR_20150303_046_010', 'Elwha_MR_20130919_047_010', 'Elwha_MR_20160714_011_022', 'Elwha_LR_20160714_054_017', 'Elwha_LR_20140930_023_008', 'Elwha_MR_20130919_013_022', 'Elwha_MR_20150303_021_018', 'Elwha_MR_20150923_009_025', 'Elwha_MR_20170922_032_015', 'Elwha_MR_20130919_064_012', 'Elwha_MR_20150923_072_007', 'Elwha_MR_20170922_089_011', 'Elwha_LR_20160930_024_009', 'Elwha_MR_20160714_044_011', 'Elwha_LR_20120810_039_011', 'Elwha_LR_20170922_038_012', 'Elwha_LR_20150923_038_012', 'Elwha_MR_20170922_105_002', 'Elwha_LR_20160930_032_021', 'Elwha_LR_20120810_037_012', 'Elwha_LR_20170922_030_017', 'Elwha_LR_20140930_047_014', 'Elwha_MR_20150303_031_016', 'Elwha_MR_20160930_060_012', 'Elwha_LR_20150923_086_013', 'Elwha_LR_20150923_042_010', 'Elwha_LR_20150923_046_015', 'Elwha_LR_20120810_037_019', 'Elwha_MR_20160714_078_010', 'Elwha_MR_20150923_017_023', 'Elwha_MR_20150303_104_001', 'Elwha_MR_20160930_022_017', 'Elwha_LR_20160714_029_013', 'Elwha_MR_20150923_013_023', 'Elwha_LR_20170922_068_016', 'Elwha_LR_20150303_053_016', 'Elwha_LR_20150303_070_016', 'Elwha_MR_20170922_040_011', 'Elwha_LR_20150303_075_020', 'Elwha_LR_20160714_031_009', 'Elwha_MR_20160714_077_008', 'Elwha_MR_20170922_022_018', 'Elwha_LR_20160930_026_012', 'Elwha_MR_20160930_013_022', 'Elwha_MR_20160111_061_013', 'Elwha_LR_20120407_042_010', 'Elwha_MR_20170922_009_026', 'Elwha_LR_20160930_067_016', 'Elwha_LR_20170922_048_014', 'Elwha_LR_20130919_079_020', 'Elwha_MR_20150923_035_011', 'Elwha_LR_20150303_023_009', 'Elwha_LR_20160714_039_010', 'Elwha_MR_20160714_090_009', 'Elwha_MR_20170922_072_008', 'Elwha_LR_20130430_050_016', 'Elwha_LR_20160714_050_015', 'Elwha_MR_20130919_038_012', 'Elwha_LR_20150923_094_014', 'Elwha_LR_20160714_032_021', 'Elwha_LR_20160714_095_013', 'Elwha_LR_20130919_054_017', 'Elwha_LR_20160111_058_015', 'Elwha_MR_20150923_061_012', 'Elwha_MR_20130430_101_002', 'Elwha_MR_20150923_102_007', 'Elwha_MR_20130919_032_015', 'Elwha_MR_20120810_073_008', 'Elwha_MR_20140930_080_012', 'Elwha_MR_20150923_099_004', 'Elwha_LR_20150923_064_017', 'Elwha_MR_20120810_007_027', 'Elwha_LR_20160930_055_017', 'Elwha_LR_20140930_049_015', 'Elwha_MR_20160930_036_012', 'Elwha_MR_20170922_053_009', 'Elwha_MR_20160714_020_018', 'Elwha_LR_20150303_096_013', 'Elwha_LR_20170922_021_005', 'Elwha_LR_20150303_052_017', 'Elwha_LR_20120810_045_017', 'Elwha_LR_20160714_032_019', 'Elwha_LR_20130213_046_017', 'Elwha_LR_20150923_052_016', 'Elwha_MR_20150923_019_018', 'Elwha_LR_20160714_030_018', 'Elwha_MR_20130919_063_010', 'Elwha_MR_20120810_031_014', 'Elwha_MR_20150303_034_012', 'Elwha_MR_20170922_051_009', 'Elwha_MR_20150303_010_023', 'Elwha_LR_20160930_041_010', 'Elwha_LR_20150303_028_013', 'Elwha_LR_20160714_056_018', 'Elwha_LR_20150303_045_012', 'Elwha_MR_20140930_006_029', 'Elwha_MR_20160714_008_027', 'Elwha_MR_20160111_062_014', 'Elwha_LR_20130919_024_008', 'Elwha_LR_20130919_029_008', 'Elwha_MR_20130430_059_010', 'Elwha_LR_20140930_027_009', 'Elwha_LR_20170922_022_010', 'Elwha_MR_20150923_073_007', 'Elwha_MR_20130919_030_014', 'Elwha_LR_20120407_056_017', 'Elwha_LR_20120810_040_010', 'Elwha_MR_20140930_042_013', 'Elwha_LR_20120407_045_015', 'Elwha_LR_20120407_055_015', 'Elwha_MR_20170922_090_009', 'Elwha_LR_20160930_073_019', 'Elwha_MR_20160714_049_011', 'Elwha_LR_20160714_013_008', 'Elwha_MR_20160714_089_009', 'Elwha_MR_20150923_069_011', 'Elwha_LR_20120810_021_010', 'Elwha_MR_20160714_022_018', 'Elwha_LR_20130919_067_017', 'Elwha_LR_20160714_070_018', 'Elwha_LR_20170922_070_020', 'Elwha_MR_20150303_076_008', 'Elwha_LR_20160714_058_014', 'Elwha_LR_20160930_016_003', 'Elwha_MR_20130919_106_001', 'Elwha_LR_20120407_043_011', 'Elwha_MR_20160714_102_008', 'Elwha_MR_20121108_073_008', 'Elwha_LR_20130919_033_009', 'Elwha_LR_20140930_041_011', 'Elwha_LR_20160930_043_010', 'Elwha_MR_20140930_020_021', 'Elwha_MR_20160714_072_007', 'Elwha_MR_20160714_099_004', 'Elwha_MR_20170922_007_027', 'Elwha_MR_20170922_047_010', 'Elwha_LR_20150923_084_019', 'Elwha_MR_20160714_012_022', 'Elwha_MR_20150303_050_010', 'Elwha_MR_20150303_073_007', 'Elwha_MR_20160714_059_009', 'Elwha_MR_20150923_076_008', 'Elwha_MR_20150923_040_013', 'Elwha_LR_20150923_013_008', 'Elwha_MR_20150923_077_010', 'Elwha_MR_20160714_040_013', 'Elwha_LR_20150303_050_015', 'Elwha_MR_20130919_081_011', 'Elwha_MR_20120810_039_013', 'Elwha_MR_20160714_019_019', 'Elwha_MR_20150923_060_008', 'Elwha_MR_20150923_022_017', 'Elwha_MR_20130919_082_011', 'Elwha_MR_20170922_048_010', 'Elwha_MR_20170922_101_001', 'Elwha_LR_20170922_039_011', 'Elwha_MR_20130919_053_007', 'Elwha_LR_20120407_045_017', 'Elwha_LR_20120810_036_012', 'Elwha_LR_20160714_075_021', 'Elwha_LR_20150923_082_019', 'Elwha_LR_20150303_070_020', 'Elwha_MR_20140930_033_014', 'Elwha_MR_20130919_067_009', 'Elwha_MR_20170922_057_007', 'Elwha_LR_20160714_022_010', 'Elwha_LR_20160930_094_013', 'Elwha_MR_20160714_015_023', 'Elwha_MR_20170922_100_003', 'Elwha_MR_20160714_047_010', 'Elwha_MR_20150303_101_007', 'Elwha_MR_20130919_035_011', 'Elwha_LR_20170922_075_021', 'Elwha_MR_20170922_056_007', 'Elwha_LR_20160930_050_016', 'Elwha_MR_20160930_062_014', 'Elwha_MR_20130919_052_010', 'Elwha_MR_20130919_057_007', 'Elwha_MR_20130919_102_002', 'Elwha_MR_20150923_024_017', 'Elwha_MR_20170922_036_011', 'Elwha_MR_20120407_050_009', 'Elwha_MR_20170922_093_010', 'Elwha_LR_20130430_039_011', 'Elwha_MR_20150303_081_012', 'Elwha_LR_20120810_084_017', 'Elwha_MR_20130919_072_007', 'Elwha_LR_20160714_068_017', 'Elwha_MR_20130430_083_009', 'Elwha_LR_20160714_075_019', 'Elwha_MR_20170922_071_010', 'Elwha_MR_20170922_076_009', 'Elwha_MR_20120407_032_014', 'Elwha_LR_20130919_047_018', 'Elwha_MR_20130919_039_011', 'Elwha_MR_20150923_010_023', 'Elwha_MR_20130919_036_013', 'Elwha_MR_20130919_015_022', 'Elwha_MR_20140930_074_007', 'Elwha_LR_20170922_041_010', 'Elwha_MR_20170922_042_013', 'Elwha_LR_20130919_055_017', 'Elwha_LR_20160714_053_015', 'Elwha_MR_20170922_062_014', 'Elwha_MR_20130430_106_001', 'Elwha_LR_20130919_045_012', 'Elwha_LR_20150923_085_013', 'Elwha_MR_20140930_101_002', 'Elwha_LR_20160714_031_016', 'Elwha_LR_20150303_096_015', 'Elwha_LR_20150923_039_013', 'Elwha_LR_20150923_062_016', 'Elwha_MR_20130919_080_011', 'Elwha_MR_20150303_019_021', 'Elwha_MR_20150303_032_014', 'Elwha_MR_20130430_048_010', 'Elwha_LR_20150923_016_003', 'Elwha_MR_20120407_046_010', 'Elwha_MR_20160714_021_017', 'Elwha_MR_20130919_074_007', 'Elwha_MR_20130919_077_008', 'Elwha_MR_20150303_032_016', 'Elwha_LR_20150923_058_016', 'Elwha_MR_20160930_091_008', 'Elwha_MR_20130430_103_002', 'Elwha_MR_20160930_028_017', 'Elwha_LR_20120810_017_003', 'Elwha_MR_20160714_014_023', 'Elwha_MR_20170922_094_012', 'Elwha_MR_20160714_070_009', 'Elwha_MR_20160930_099_004', 'Elwha_LR_20150303_037_011', 'Elwha_LR_20130919_027_014', 'Elwha_MR_20130919_044_011', 'Elwha_LR_20170922_034_020', 'Elwha_LR_20120810_038_011', 'Elwha_MR_20140930_050_010', 'Elwha_LR_20140930_057_015', 'Elwha_LR_20150303_082_019', 'Elwha_MR_20140930_071_009', 'Elwha_LR_20150923_021_011', 'Elwha_MR_20170922_065_008', 'Elwha_MR_20140930_059_007', 'Elwha_MR_20130430_105_001', 'Elwha_MR_20160930_048_009', 'Elwha_LR_20120407_020_010', 'Elwha_MR_20170922_091_009', 'Elwha_MR_20150303_074_008', 'Elwha_LR_20130919_020_008', 'Elwha_MR_20130430_100_002', 'Elwha_LR_20150303_038_012', 'Elwha_MR_20140930_081_012', 'Elwha_MR_20130430_029_016', 'Elwha_LR_20140930_062_018', 'Elwha_LR_20150923_033_012', 'Elwha_LR_20120407_029_007', 'Elwha_MR_20140930_036_011', 'Elwha_LR_20160930_024_012', 'Elwha_MR_20130919_104_001', 'Elwha_MR_20140930_062_013', 'Elwha_MR_20150923_038_011', 'Elwha_MR_20160930_085_012', 'Elwha_MR_20130919_032_013', 'Elwha_MR_20170922_046_010', 'Elwha_LR_20140930_016_004', 'Elwha_MR_20140930_029_016', 'Elwha_MR_20160714_080_011', 'Elwha_LR_20120810_053_017', 'Elwha_LR_20170922_028_013', 'Elwha_LR_20130919_022_011', 'Elwha_MR_20160714_007_025', 'Elwha_MR_20150303_070_010', 'Elwha_MR_20160714_091_008', 'Elwha_MR_20160930_044_013', 'Elwha_LR_20170922_040_010', 'Elwha_MR_20130430_104_001', 'Elwha_LR_20160930_044_011', 'Elwha_LR_20120810_036_018', 'Elwha_MR_20160714_018_021', 'Elwha_LR_20160930_084_016', 'Elwha_LR_20160714_025_008', 'Elwha_LR_20160930_025_012', 'Elwha_LR_20120810_030_018', 'Elwha_MR_20150923_060_012', 'Elwha_LR_20160714_091_011', 'Elwha_LR_20160714_013_006', 'Elwha_LR_20170922_035_020', 'Elwha_LR_20120810_028_013', 'Elwha_MR_20150923_042_012', 'Elwha_MR_20160714_103_001', 'Elwha_LR_20170922_051_017', 'Elwha_LR_20120407_014_006', 'Elwha_MR_20160930_044_011', 'Elwha_LR_20160714_019_003', 'Elwha_LR_20130919_012_008', 'Elwha_LR_20150303_038_010', 'Elwha_MR_20130919_049_011', 'Elwha_LR_20170922_014_006', 'Elwha_MR_20150923_015_023', 'Elwha_MR_20130430_032_015', 'Elwha_LR_20170922_019_003', 'Elwha_MR_20170922_051_011', 'Elwha_MR_20160714_045_011', 'Elwha_LR_20120810_015_005', 'Elwha_LR_20130919_095_013', 'Elwha_MR_20130919_059_008', 'Elwha_MR_20150303_045_011', 'Elwha_MR_20150303_076_010', 'Elwha_MR_20130919_031_015', 'Elwha_LR_20160111_083_020', 'Elwha_LR_20140930_028_013', 'Elwha_MR_20160714_046_012', 'Elwha_MR_20130919_085_008', 'Elwha_LR_20150303_031_016', 'Elwha_MR_20160714_079_010', 'Elwha_LR_20150923_041_010', 'Elwha_LR_20160714_031_018', 'Elwha_MR_20160930_019_020', 'Elwha_MR_20130919_054_008', 'Elwha_LR_20160714_071_018', 'Elwha_MR_20130919_066_009', 'Elwha_MR_20150303_071_009', 'Elwha_MR_20140930_043_012', 'Elwha_LR_20150923_053_016', 'Elwha_LR_20130919_042_011', 'Elwha_LR_20150923_072_020', 'Elwha_LR_20160714_081_019', 'Elwha_LR_20160930_072_021', 'Elwha_LR_20160930_057_014', 'Elwha_LR_20170922_031_020', 'Elwha_MR_20160714_092_009', 'Elwha_MR_20150303_055_007', 'Elwha_MR_20160714_013_021', 'Elwha_LR_20130430_032_010', 'Elwha_MR_20130919_086_007', 'Elwha_MR_20170922_026_016', 'Elwha_MR_20130213_008_026', 'Elwha_LR_20140930_046_015', 'Elwha_LR_20150303_069_017', 'Elwha_MR_20120810_032_013', 'Elwha_MR_20150923_029_015', 'Elwha_LR_20160714_040_010', 'Elwha_LR_20160111_040_012', 'Elwha_MR_20140930_030_016', 'Elwha_LR_20160930_064_018', 'Elwha_MR_20170922_073_007', 'Elwha_MR_20170922_023_017', 'Elwha_MR_20150923_016_022', 'Elwha_MR_20150923_053_007', 'Elwha_LR_20160111_028_014', 'Elwha_LR_20160930_029_007', 'Elwha_LR_20120810_028_008', 'Elwha_LR_20150923_016_005', 'Elwha_MR_20160714_031_015', 'Elwha_MR_20150303_040_013', 'Elwha_MR_20150303_011_022', 'Elwha_LR_20160930_048_014', 'Elwha_MR_20160930_045_011', 'Elwha_LR_20140930_078_020', 'Elwha_LR_20130919_050_017', 'Elwha_LR_20150923_026_013', 'Elwha_LR_20130919_090_012', 'Elwha_MR_20120810_050_010', 'Elwha_MR_20160930_011_021', 'Elwha_LR_20160930_074_021', 'Elwha_LR_20170922_029_013', 'Elwha_MR_20170922_063_011', 'Elwha_MR_20150303_087_011', 'Elwha_LR_20160714_062_016', 'Elwha_LR_20150303_030_018', 'Elwha_LR_20150923_075_021', 'Elwha_LR_20160930_049_014', 'Elwha_MR_20160930_047_011', 'Elwha_LR_20150303_071_021', 'Elwha_MR_20150923_012_022', 'Elwha_MR_20160714_028_017', 'Elwha_LR_20150923_047_014', 'Elwha_LR_20130919_057_015', 'Elwha_MR_20170922_045_011', 'Elwha_MR_20130919_076_009', 'Elwha_MR_20120407_031_014', 'Elwha_LR_20150923_025_013', 'Elwha_LR_20150923_083_019', 'Elwha_LR_20130430_057_015', 'Elwha_MR_20130919_022_017', 'Elwha_LR_20140930_026_012', 'Elwha_MR_20140930_075_007', 'Elwha_LR_20160930_034_012', 'Elwha_LR_20140930_074_020', 'Elwha_LR_20120407_036_013', 'Elwha_LR_20130919_032_009', 'Elwha_LR_20160714_074_020', 'Elwha_LR_20170922_057_015', 'Elwha_MR_20130919_025_017', 'Elwha_MR_20140930_065_010', 'Elwha_LR_20130919_050_015', 'Elwha_LR_20170922_017_003', 'Elwha_LR_20150303_045_014', 'Elwha_MR_20120810_040_013', 'Elwha_MR_20130919_055_008', 'Elwha_LR_20170922_064_018', 'Elwha_LR_20160714_055_018', 'Elwha_LR_20150923_038_016', 'Elwha_LR_20170922_047_015', 'Elwha_MR_20160930_059_008', 'Elwha_LR_20130919_037_019', 'Elwha_MR_20120407_074_008', 'Elwha_LR_20160714_082_020', 'Elwha_LR_20160714_084_016', 'Elwha_MR_20130919_086_010', 'Elwha_LR_20150923_089_011', 'Elwha_MR_20120407_083_009', 'Elwha_MR_20160714_017_023', 'Elwha_MR_20150923_008_025', 'Elwha_LR_20150923_071_020', 'Elwha_LR_20160930_025_009', 'Elwha_LR_20120407_020_008', 'Elwha_MR_20160930_034_013', 'Elwha_MR_20160714_066_008', 'Elwha_MR_20130919_087_007', 'Elwha_LR_20170922_065_018', 'Elwha_MR_20150303_020_021', 'Elwha_MR_20120407_077_008', 'Elwha_MR_20140930_026_017', 'Elwha_MR_20160714_101_001', 'Elwha_MR_20150303_028_016', 'Elwha_LR_20140930_056_015', 'Elwha_MR_20160930_020_019', 'Elwha_LR_20160930_073_021', 'Elwha_MR_20160930_046_011', 'Elwha_MR_20160714_050_011', 'Elwha_LR_20160714_055_016', 'Elwha_LR_20140930_032_008', 'Elwha_LR_20160714_021_006', 'Elwha_LR_20130919_049_017', 'Elwha_LR_20130430_069_017', 'Elwha_LR_20120810_033_010', 'Elwha_MR_20160930_058_007', 'Elwha_MR_20120407_078_011', 'Elwha_LR_20120810_031_016', 'Elwha_MR_20130919_094_011', 'Elwha_LR_20170922_075_019', 'Elwha_MR_20150923_047_010', 'Elwha_LR_20160111_041_010', 'Elwha_LR_20160714_063_018', 'Elwha_LR_20140930_070_020', 'Elwha_LR_20130213_019_003', 'Elwha_MR_20160714_101_009', 'Elwha_MR_20160714_030_016', 'Elwha_LR_20140930_044_012', 'Elwha_MR_20160714_051_009', 'Elwha_MR_20160714_027_017', 'Elwha_MR_20150303_054_007', 'Elwha_MR_20120407_052_010', 'Elwha_LR_20170922_037_016', 'Elwha_MR_20130919_041_011', 'Elwha_LR_20160714_045_015', 'Elwha_MR_20170922_089_009', 'Elwha_LR_20130919_040_011', 'Elwha_LR_20130919_028_008', 'Elwha_MR_20170922_102_002', 'Elwha_LR_20160714_060_017', 'Elwha_LR_20120810_043_011', 'Elwha_MR_20170922_019_021', 'Elwha_MR_20160714_100_005', 'Elwha_LR_20160111_047_014', 'Elwha_MR_20150923_075_007', 'Elwha_LR_20150923_094_012', 'Elwha_MR_20140930_079_008', 'Elwha_LR_20150923_031_020', 'Elwha_MR_20150923_101_008', 'Elwha_MR_20160714_101_005', 'Elwha_LR_20150303_022_011', 'Elwha_MR_20160714_026_017', 'Elwha_MR_20170922_106_002', 'Elwha_LR_20120810_026_009', 'Elwha_MR_20140930_047_009', 'Elwha_MR_20150923_045_011', 'Elwha_MR_20170922_008_025', 'Elwha_MR_20130919_011_023', 'Elwha_MR_20160714_010_024', 'Elwha_MR_20150303_044_013', 'Elwha_LR_20140930_052_016', 'Elwha_LR_20130919_020_010', 'Elwha_LR_20160714_096_013', 'Elwha_LR_20150923_028_008', 'Elwha_MR_20130919_080_008', 'Elwha_MR_20150303_067_011', 'Elwha_MR_20170922_092_008', 'Elwha_MR_20160930_088_010', 'Elwha_LR_20150303_048_015', 'Elwha_MR_20140930_045_011', 'Elwha_MR_20140930_041_012', 'Elwha_MR_20150923_007_026', 'Elwha_MR_20170922_071_008', 'Elwha_LR_20170922_059_016', 'Elwha_MR_20130430_042_012', 'Elwha_MR_20130213_062_013', 'Elwha_MR_20130919_007_025', 'Elwha_MR_20150923_054_007', 'Elwha_MR_20150923_071_009', 'Elwha_LR_20150923_062_018', 'Elwha_LR_20170922_053_014', 'Elwha_LR_20140930_019_003', 'Elwha_MR_20120810_063_013', 'Elwha_MR_20140930_040_013', 'Elwha_MR_20140930_044_013', 'Elwha_MR_20150303_029_015', 'Elwha_LR_20120810_042_011', 'Elwha_LR_20120810_027_008', 'Elwha_LR_20170922_081_020', 'Elwha_MR_20130919_049_009', 'Elwha_MR_20160930_050_011', 'Elwha_MR_20130919_093_010', 'Elwha_MR_20140930_020_019', 'Elwha_MR_20120810_047_010', 'Elwha_LR_20160714_044_011', 'Elwha_MR_20130919_102_007', 'Elwha_MR_20130919_043_012', 'Elwha_MR_20160930_072_006', 'Elwha_LR_20150923_084_015', 'Elwha_MR_20150923_045_013', 'Elwha_LR_20150923_035_019', 'Elwha_MR_20160714_021_019', 'Elwha_MR_20150303_044_011', 'Elwha_MR_20160714_013_023', 'Elwha_LR_20150923_030_008', 'Elwha_MR_20130213_104_002', 'Elwha_MR_20130919_039_013', 'Elwha_LR_20150923_081_020', 'Elwha_LR_20150923_027_014', 'Elwha_MR_20150923_060_010', 'Elwha_LR_20150923_067_017', 'Elwha_LR_20160714_037_012', 'Elwha_MR_20150923_020_018', 'Elwha_MR_20150923_057_007', 'Elwha_MR_20150303_014_022', 'Elwha_MR_20150303_059_006', 'Elwha_MR_20120407_042_013', 'Elwha_MR_20130919_016_023', 'Elwha_LR_20150923_034_021', 'Elwha_LR_20130919_021_010', 'Elwha_MR_20130919_046_011', 'Elwha_LR_20150923_056_015', 'Elwha_LR_20150923_063_017', 'Elwha_LR_20160714_059_016', 'Elwha_MR_20130919_083_010', 'Elwha_MR_20140930_054_009', 'Elwha_LR_20120810_031_018', 'Elwha_MR_20120407_024_018', 'Elwha_LR_20160714_058_016', 'Elwha_MR_20140930_061_014', 'Elwha_LR_20120407_054_016', 'Elwha_MR_20120810_008_025', 'Elwha_MR_20130919_059_012', 'Elwha_MR_20160714_039_013', 'Elwha_LR_20120810_015_007', 'Elwha_LR_20160714_046_013', 'Elwha_MR_20130919_031_013', 'Elwha_MR_20160714_064_009', 'Elwha_MR_20130919_027_016', 'Elwha_MR_20130919_034_014', 'Elwha_LR_20150923_086_015', 'Elwha_LR_20150303_090_011', 'Elwha_LR_20120810_020_009', 'Elwha_LR_20170922_074_020', 'Elwha_MR_20160714_035_011', 'Elwha_MR_20150303_100_006', 'Elwha_LR_20160714_034_013', 'Elwha_LR_20150303_095_013', 'Elwha_LR_20130919_024_011', 'Elwha_LR_20130919_023_011', 'Elwha_LR_20150923_074_021', 'Elwha_MR_20150303_016_023', 'Elwha_LR_20140930_076_020', 'Elwha_LR_20120407_028_008', 'Elwha_LR_20160930_030_018', 'Elwha_MR_20160714_033_013', 'Elwha_LR_20150923_093_012', 'Elwha_MR_20150303_031_014', 'Elwha_LR_20130919_058_015', 'Elwha_LR_20150303_031_008', 'Elwha_LR_20170922_050_015', 'Elwha_MR_20170922_058_007', 'Elwha_LR_20130919_033_020', 'Elwha_MR_20120810_030_016', 'Elwha_LR_20150923_067_015', 'Elwha_LR_20160930_021_003', 'Elwha_LR_20150923_073_020', 'Elwha_MR_20130919_064_010', 'Elwha_MR_20150303_062_014', 'Elwha_MR_20170922_086_010', 'Elwha_MR_20160714_094_012', 'Elwha_MR_20170922_020_019', 'Elwha_MR_20160714_048_010', 'Elwha_LR_20160930_022_009', 'Elwha_LR_20150303_040_010', 'Elwha_MR_20150303_017_022', 'Elwha_LR_20150303_030_009', 'Elwha_MR_20150303_030_015', 'Elwha_LR_20160930_068_016', 'Elwha_LR_20120810_062_016', 'Elwha_LR_20130213_024_012', 'Elwha_LR_20120810_070_019', 'Elwha_LR_20130213_061_016', 'Elwha_MR_20150303_035_011', 'Elwha_LR_20130919_026_013', 'Elwha_LR_20170922_026_013', 'Elwha_LR_20130919_034_021', 'Elwha_MR_20150923_034_013', 'Elwha_LR_20150923_079_020', 'Elwha_MR_20150923_048_009', 'Elwha_MR_20170922_044_013', 'Elwha_MR_20160930_030_016', 'Elwha_LR_20150303_054_017', 'Elwha_MR_20150303_103_001', 'Elwha_LR_20160714_069_018', 'Elwha_MR_20160111_025_017', 'Elwha_LR_20150923_034_012', 'Elwha_LR_20160111_031_020', 'Elwha_MR_20160714_016_022', 'Elwha_LR_20160930_055_015', 'Elwha_MR_20170922_084_011', 'Elwha_LR_20160930_070_021', 'Elwha_MR_20150923_070_010', 'Elwha_LR_20140930_025_012', 'Elwha_MR_20140930_013_022', 'Elwha_MR_20150923_066_008', 'Elwha_MR_20120810_060_013', 'Elwha_LR_20140930_082_020', 'Elwha_MR_20130919_062_014', 'Elwha_MR_20120810_042_013', 'Elwha_LR_20120407_048_017', 'Elwha_LR_20150923_048_015', 'Elwha_MR_20150923_089_009', 'Elwha_LR_20120810_021_004', 'Elwha_MR_20170922_017_023', 'Elwha_LR_20160714_069_016', 'Elwha_MR_20150923_058_007', 'Elwha_MR_20170922_008_027', 'Elwha_MR_20160714_093_012', 'Elwha_MR_20130213_087_011', 'Elwha_LR_20130919_027_008', 'Elwha_LR_20150303_083_020', 'Elwha_MR_20140930_046_011', 'Elwha_LR_20150923_023_011', 'Elwha_LR_20130919_036_013', 'Elwha_MR_20120810_044_013', 'Elwha_MR_20140930_091_009', 'Elwha_LR_20160714_038_011', 'Elwha_MR_20150923_063_009', 'Elwha_MR_20150923_011_022', 'Elwha_LR_20160930_027_009', 'Elwha_LR_20140930_031_020', 'Elwha_MR_20170922_029_016', 'Elwha_LR_20160930_068_018', 'Elwha_LR_20150923_020_009', 'Elwha_LR_20140201_020_008', 'Elwha_LR_20150923_049_016', 'Elwha_MR_20140930_035_011', 'Elwha_LR_20160930_019_003', 'Elwha_MR_20120407_049_009', 'Elwha_MR_20150923_079_010', 'Elwha_MR_20170922_025_017', 'Elwha_MR_20140930_101_004', 'Elwha_MR_20150923_014_022', 'Elwha_MR_20150923_088_009', 'Elwha_LR_20160714_058_018', 'Elwha_LR_20170922_032_020', 'Elwha_MR_20170922_091_011', 'Elwha_MR_20140201_030_015', 'Elwha_LR_20130919_035_013', 'Elwha_MR_20140930_037_011', 'Elwha_LR_20160714_080_020', 'Elwha_MR_20130919_078_010', 'Elwha_MR_20120407_068_007', 'Elwha_MR_20160930_029_016', 'Elwha_LR_20160714_026_013', 'Elwha_LR_20130919_037_013', 'Elwha_LR_20160714_093_012', 'Elwha_LR_20150303_083_016', 'Elwha_MR_20130919_073_008', 'Elwha_LR_20150303_026_009', 'Elwha_MR_20150303_046_012', 'Elwha_MR_20150923_033_015', 'Elwha_MR_20160930_008_026', 'Elwha_LR_20140930_096_013', 'Elwha_MR_20150923_103_002', 'Elwha_LR_20130919_035_020', 'Elwha_MR_20160930_041_013', 'Elwha_LR_20170922_021_007', 'Elwha_LR_20160930_063_018', 'Elwha_LR_20170922_051_015', 'Elwha_MR_20160714_063_012', 'Elwha_LR_20130213_031_020', 'Elwha_MR_20150923_063_011', 'Elwha_MR_20170922_052_010', 'Elwha_LR_20170922_015_005', 'Elwha_LR_20170922_060_016', 'Elwha_LR_20140930_034_021', 'Elwha_MR_20160714_101_003', 'Elwha_MR_20140201_076_008', 'Elwha_LR_20160714_052_017', 'Elwha_MR_20130919_030_016', 'Elwha_LR_20160111_069_019', 'Elwha_MR_20140930_028_017', 'Elwha_MR_20170922_016_022', 'Elwha_LR_20160930_056_017', 'Elwha_MR_20140930_047_011', 'Elwha_MR_20130213_058_013', 'Elwha_LR_20130919_030_008', 'Elwha_MR_20160930_046_009', 'Elwha_LR_20130919_052_017', 'Elwha_MR_20150303_102_007', 'Elwha_MR_20160714_094_010', 'Elwha_LR_20170922_049_014', 'Elwha_MR_20160714_044_013', 'Elwha_LR_20140930_067_017', 'Elwha_MR_20130430_047_010', 'Elwha_MR_20150923_087_010', 'Elwha_MR_20130919_088_009', 'Elwha_LR_20140930_053_017', 'Elwha_LR_20150923_034_019', 'Elwha_MR_20160930_064_009', 'Elwha_LR_20160111_071_021', 'Elwha_MR_20140930_010_023', 'Elwha_MR_20160714_073_006', 'Elwha_LR_20160930_047_015', 'Elwha_LR_20150303_039_010', 'Elwha_MR_20150303_009_025', 'Elwha_MR_20160930_083_012', 'Elwha_MR_20150923_041_012', 'Elwha_LR_20130430_045_016', 'Elwha_MR_20160930_019_018', 'Elwha_LR_20170922_016_004', 'Elwha_LR_20120407_045_013', 'Elwha_MR_20150923_020_020', 'Elwha_LR_20120407_030_008', 'Elwha_MR_20130919_044_013', 'Elwha_LR_20170922_027_014', 'Elwha_LR_20121108_047_014', 'Elwha_LR_20150923_061_017', 'Elwha_LR_20160714_062_018', 'Elwha_MR_20150923_097_014', 'Elwha_LR_20150303_068_017', 'Elwha_MR_20160111_020_020', 'Elwha_MR_20130919_088_011', 'Elwha_LR_20140930_068_017', 'Elwha_MR_20150303_012_022', 'Elwha_MR_20150303_077_010', 'Elwha_MR_20140930_092_010', 'Elwha_LR_20140930_022_008', 'Elwha_LR_20120810_021_008', 'Elwha_LR_20120407_038_011', 'Elwha_MR_20130919_040_012', 'Elwha_MR_20130919_023_017', 'Elwha_LR_20130919_031_009', 'Elwha_LR_20130213_073_019', 'Elwha_MR_20150303_069_011', 'Elwha_MR_20150303_082_012', 'Elwha_MR_20130919_090_010', 'Elwha_MR_20120810_077_009', 'Elwha_LR_20160930_028_014', 'Elwha_LR_20170922_083_020', 'Elwha_LR_20160930_071_021', 'Elwha_MR_20130919_042_012', 'Elwha_MR_20140930_021_017', 'Elwha_MR_20130919_026_016', 'Elwha_MR_20130919_029_016', 'Elwha_MR_20160930_031_015', 'Elwha_LR_20160930_031_018', 'Elwha_MR_20140930_040_011', 'Elwha_LR_20160714_026_009', 'Elwha_LR_20140930_028_008', 'Elwha_MR_20150923_051_010', 'Elwha_LR_20170922_031_016', 'Elwha_MR_20150923_064_013', 'Elwha_LR_20120407_021_007', 'Elwha_MR_20150923_054_009', 'Elwha_MR_20120407_043_012', 'Elwha_LR_20160714_061_016', 'Elwha_LR_20120407_041_011', 'Elwha_LR_20160111_032_020', 'Elwha_LR_20130919_046_014', 'Elwha_MR_20121108_031_016', 'Elwha_LR_20150303_033_020', 'Elwha_MR_20170922_104_002', 'Elwha_LR_20150303_031_018', 'Elwha_MR_20140930_027_017', 'Elwha_LR_20130919_041_011', 'Elwha_MR_20160714_081_012', 'Elwha_LR_20160714_067_015', 'Elwha_LR_20170922_034_013', 'Elwha_LR_20120810_081_019', 'Elwha_LR_20150923_022_010', 'Elwha_MR_20120810_082_009', 'Elwha_MR_20120407_013_021', 'Elwha_LR_20120810_045_015', 'Elwha_LR_20160714_025_013', 'Elwha_MR_20150923_075_009', 'Elwha_LR_20130919_039_010', 'Elwha_MR_20160930_032_015', 'Elwha_MR_20140930_009_024', 'Elwha_MR_20160930_077_009', 'Elwha_MR_20150923_009_023', 'Elwha_MR_20140930_090_010', 'Elwha_LR_20150303_016_003', 'Elwha_LR_20120810_048_017', 'Elwha_MR_20130213_087_008', 'Elwha_MR_20150923_021_019', 'Elwha_LR_20130919_048_017', 'Elwha_LR_20130430_046_014', 'Elwha_MR_20130919_012_022', 'Elwha_MR_20130919_103_002', 'Elwha_LR_20150303_025_011', 'Elwha_MR_20160714_018_023', 'Elwha_LR_20160714_021_010', 'Elwha_MR_20120407_015_023', 'Elwha_LR_20160930_060_017', 'Elwha_LR_20120407_027_008', 'Elwha_LR_20120407_023_011', 'Elwha_MR_20160714_093_010', 'Elwha_MR_20140930_078_010', 'Elwha_MR_20120407_020_020', 'Elwha_LR_20170922_082_019', 'Elwha_LR_20120810_035_019', 'Elwha_MR_20120407_053_010', 'Elwha_MR_20130919_019_018', 'Elwha_MR_20150923_044_013', 'Elwha_LR_20160930_074_019', 'Elwha_LR_20160714_029_015', 'Elwha_MR_20130919_033_014', 'Elwha_LR_20160111_073_019', 'Elwha_MR_20140930_104_002', 'Elwha_MR_20160930_007_026', 'Elwha_LR_20160930_021_011', 'Elwha_LR_20140930_032_020', 'Elwha_MR_20130919_017_022', 'Elwha_MR_20130430_044_012', 'Elwha_LR_20140930_023_012', 'Elwha_LR_20160714_041_010', 'Elwha_MR_20160930_084_012', 'Elwha_LR_20140930_031_016', 'Elwha_MR_20150303_100_002', 'Elwha_MR_20170922_027_016', 'Elwha_MR_20130919_101_001', 'Elwha_MR_20170922_101_007', 'Elwha_MR_20150303_078_011', 'Elwha_LR_20130919_062_017', 'Elwha_LR_20160714_035_012', 'Elwha_MR_20130919_010_022', 'Elwha_MR_20150923_080_012', 'Elwha_MR_20120407_011_022', 'Elwha_LR_20160714_083_017', 'Elwha_MR_20150923_081_012', 'Elwha_MR_20150923_086_010', 'Elwha_MR_20130919_058_007', 'Elwha_LR_20160714_060_015', 'Elwha_MR_20150923_018_022', 'Elwha_MR_20160930_080_012', 'Elwha_MR_20150923_050_010', 'Elwha_LR_20170922_023_012', 'Elwha_LR_20130919_049_015', 'Elwha_MR_20120810_014_022', 'Elwha_LR_20150923_029_014', 'Elwha_MR_20170922_009_024', 'Elwha_MR_20150303_045_013', 'Elwha_LR_20160930_046_014', 'Elwha_LR_20130919_038_010', 'Elwha_MR_20140930_060_008', 'Elwha_MR_20170922_102_007', 'Elwha_LR_20130919_047_015', 'Elwha_LR_20150303_056_015', 'Elwha_LR_20130919_029_016', 'Elwha_LR_20150923_050_016', 'Elwha_MR_20130430_081_012', 'Elwha_MR_20160930_047_009', 'Elwha_MR_20160111_063_013', 'Elwha_MR_20160714_102_006', 'Elwha_MR_20140930_076_010', 'Elwha_LR_20170922_033_012', 'Elwha_LR_20150923_060_016', 'Elwha_LR_20160714_056_015', 'Elwha_LR_20160930_021_007', 'Elwha_MR_20150303_025_017', 'Elwha_LR_20140930_034_013', 'Elwha_MR_20160714_009_024', 'Elwha_LR_20150923_032_008', 'Elwha_MR_20150923_010_025', 'Elwha_LR_20160714_046_015', 'Elwha_MR_20150923_102_001', 'Elwha_MR_20160930_014_022', 'Elwha_MR_20160930_053_007', 'Elwha_LR_20150923_023_009', 'Elwha_MR_20150303_030_017', 'Elwha_LR_20140930_039_010', 'Elwha_MR_20160714_025_018', 'Elwha_LR_20130919_021_008', 'Elwha_MR_20130919_051_011', 'Elwha_LR_20120810_046_014', 'Elwha_MR_20150923_037_012', 'Elwha_LR_20140930_027_013'}
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="unused">
+<h1>Unused<a class="headerlink" href="#unused" title="Link to this heading">#</a></h1>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># import os </span>
+
+<span class="c1"># manual_masks = glob.glob("../learning/masks/" + "*_manual.png")</span>
+<span class="c1"># manual_masks = [os.path.basename(item).split("_manual")[0] for item in manual_masks]</span>
+<span class="c1"># included_not_manual = [item for item in included_image_names if item not in manual_masks]</span>
+
+<span class="c1"># for item in included_not_manual: print(item, find_index_by_name(item))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># files = glob.glob("../learning/masks/" + "*.png")</span>
+<span class="c1"># manual_masks = []</span>
+
+<span class="c1"># for file in files:</span>
+<span class="c1">#     if "manual" in file:</span>
+<span class="c1">#         file_name = file.replace("_manual", "").replace("../learning/masks\\", "")</span>
+<span class="c1">#         manual_masks.append(file_name)</span>
+
+<span class="c1"># print(f"Found {len(manual_masks)} masks:", manual_masks)</span>
+
+<span class="c1"># all_img_names = [image["name"] for image in images]</span>
+<span class="c1"># useful_img_names = [images[index]["name"] for index in included_images]</span>
+<span class="c1"># manual_not_included = [item for item in manual_masks if item not in useful_img_names]</span>
+
+<span class="c1"># print(f"Found {len(manual_not_included)} manual masks not included: {manual_not_included}")</span>
+<span class="c1"># print([all_img_names.index(item) for item in manual_not_included])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapters"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="discussion.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Dataset Realignment Discussion</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="huggingface.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Publishing the Dataset to HuggingFace</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Dataset Processing</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataset">Dataset</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#unused">Unused</a></li>
+</ul>
+
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Stefan Todoran, University of Washington
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
