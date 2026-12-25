@@ -5,22 +5,36 @@ on:
     paths:
       - 'book/**'
       - '.github/workflows/deploy.yaml'
-      - '.github/actions/**'
-
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
-    - uses: ./.github/actions/buildresources
+    - uses: actions/setup-python@v5
       with:
-        jb-cache: false
-        publish-to-gh: true
-        jb-save: true
-        token:  ${{ secrets.GITHUB_TOKEN }}
+        python-version: '3.12'
+
+    # Notebooks are not executed during the build, so the research environment
+    # in conda/environment.yml is not needed here.
+    - name: Install Jupyter Book
+      run: pip install "jupyter-book>=1,<2" jupytext sphinxcontrib-bibtex
+
+    - name: Build JupyterBook
+      run: jupyter-book build book
+
+    - name: Publish to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: book/_build/html
+        publish_branch: gh-pages

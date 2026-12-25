@@ -15,10 +15,12 @@ parts:
     - file: chapters/realignment
     - file: chapters/discussion
 
-- caption: Further Processing
+- caption: River Segmentation
   chapters:
-    - file: chapters/masking
-    - file: chapters/elwha
+    - file: chapters/processing
+    - file: chapters/huggingface
+    - file: chapters/masking_distributed
+    - file: chapters/samgeo
 
 - caption: Dataset Minification
   chapters:

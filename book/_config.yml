@@ -19,7 +19,7 @@ parse:
   # https://jupyterbook.org/content/content-blocks.html?highlight=myst%20substitution#define-substitutions-for-your-whole-book
   # https://jupyterbook.org/content/content-blocks.html#using-substitutions-in-links
   myst_substitutions:
-    website_url: "https://github.com/StefanTodoran/elwha_dataset_realignment"
+    website_url: "https://github.com/geo-smart/water-surf"
   myst_enable_extensions:
     # Defaults
     - dollarmath
@@ -29,11 +29,12 @@ parse:
     # Extras
     - html_image
 
-# Force re-execution of notebooks on each build.
+# Notebooks are not executed at build time (they need the full dataset and a GPU);
+# the outputs saved in each notebook are rendered as-is.
 # See https://jupyterbook.org/content/execute.html
 execute:
   # NOTE: 'cache' to use jupyter-cache, or 'force' to run all
-  execute_notebooks: 'cache'
+  execute_notebooks: 'off'
   exclude_patterns: ["*rendered*", "*skip*"]
   allow_errors: false
   # Per-cell notebook execution limit (seconds)
@@ -51,7 +52,7 @@ launch_buttons:
 
 # Information about where the book exists on the web
 repository:
-  url: https://github.com/StefanTodoran/elwha_dataset_realignment # Online location of your book
+  url: https://github.com/geo-smart/water-surf # Online location of your book
   path_to_book: book  # Optional path to your book, relative to the repository root
   branch: main  # Which branch of the repository should be used when creating links (optional)
 
